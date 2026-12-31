@@ -1,131 +1,197 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#087f8c">
-  <meta name="description" content="JeevanGrid v0.1 — Offline-First Rural Clinical Symptom Triage">
-  <title>JeevanGrid v0.1 | Clinical Symptom Triage</title>
-  <style>
-    :root{--teal:#087f8c;--teal-dark:#06636d;--teal-light:#e8f7f7;--background:#f3f7f8;--surface:#fff;--text:#19323b;--muted:#61757d;--border:#dce7e9;--green:#167447;--green-bg:#e8f7ee;--red:#b42332;--red-bg:#fff0f0;--shadow:0 5px 22px rgba(25,50,59,.06)}
-    *{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.55}
-    button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #58c5cf;outline-offset:3px}
-    .header{background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:#fff;padding:28px 18px 30px;border-radius:0 0 25px 25px}
-    .header-inner,.container{width:min(900px,100%);margin:0 auto}.brand-row{display:flex;align-items:center;gap:14px}.brand-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border-radius:16px;background:#ffffff29;font-size:30px}
-    h1{margin:0;font-size:clamp(23px,5vw,32px);line-height:1.2;letter-spacing:-.6px}.header p{margin:7px 0 0;color:#e0f7f7;font-size:15px}
-    .offline-label{display:inline-flex;align-items:center;gap:7px;margin-top:19px;padding:6px 11px;border:1px solid #ffffff4d;border-radius:30px;background:#0000001a;font-size:13px}.offline-dot{width:8px;height:8px;background:#8cf0bd;border-radius:50%}
-    .container{padding:22px 16px 35px}.card{margin-bottom:19px;padding:22px;border:1px solid var(--border);border-radius:19px;background:var(--surface);box-shadow:var(--shadow)}
-    .section-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}.section-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:var(--teal-light);font-size:22px}
-    h2{margin:0;font-size:19px;line-height:1.35}.section-description{margin:4px 0 0;color:var(--muted);font-size:14px}
-    .context-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.field label{display:block;margin-bottom:7px;font-size:14px;font-weight:700}.field select,.field input{width:100%;min-height:48px;padding:11px 12px;border:1px solid #cbdadd;border-radius:11px;background:#fff;color:var(--text)}.field small{display:block;margin-top:5px;color:var(--muted);font-size:12px}
-    .symptom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.symptom{position:relative;display:flex;align-items:flex-start;gap:11px;min-height:77px;padding:14px 12px;border:1px solid var(--border);border-radius:13px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
-    .symptom:hover{border-color:#7bc3c9}.symptom:has(input:checked){border-color:var(--teal);background:var(--teal-light);box-shadow:inset 0 0 0 1px var(--teal)}.symptom input{flex:0 0 18px;width:18px;height:18px;margin:2px 0 0;accent-color:var(--teal);cursor:pointer}
-    .symptom-copy{min-width:0}.symptom-title{display:block;font-size:14px;font-weight:700;line-height:1.35}.symptom-subtitle{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.35}
-    .selection-status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;color:var(--muted);font-size:13px}.text-button{padding:3px 0;border:0;background:transparent;color:var(--teal-dark);font-size:13px;font-weight:700;cursor:pointer}
-    .analyze-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;margin-top:20px;padding:13px 18px;border:0;border-radius:13px;background:var(--teal);color:#fff;font-weight:750;cursor:pointer;transition:background .15s,transform .15s}.analyze-button:hover{background:var(--teal-dark)}.analyze-button:active{transform:scale(.99)}
-    .result{display:none;margin-top:20px;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:#fff}.result.visible{display:block}.result-header{display:flex;align-items:center;gap:13px;padding:18px}.result-symbol{display:grid;place-items:center;flex:0 0 45px;height:45px;border-radius:13px;font-size:24px}.result h3{margin:0;font-size:19px}.result-status{display:inline-block;margin-top:3px;font-size:12px;font-weight:800;letter-spacing:.7px}.result-body{padding:18px;border-top:1px solid var(--border)}.result-body h4{margin:0 0 8px;font-size:15px}.result-body p{margin:0 0 13px;color:#415961;font-size:14px}.result-body ul{margin:0;padding-left:20px;color:#415961;font-size:14px}.result-body li+li{margin-top:5px}
-    .result.low{border-color:#9bd7b4}.result.low .result-header{background:var(--green-bg)}.result.low .result-symbol{background:#c9efd8}.result.low .result-status{color:var(--green)}.result.high{border-color:#f0b5b9}.result.high .result-header{background:var(--red-bg)}.result.high .result-symbol{background:#ffdadd}.result.high .result-status{color:var(--red)}
-    .disclaimer{margin-top:17px;padding:13px 14px;border-radius:11px;background:#f1f5f6;color:#536971;font-size:12px}.footer{padding:6px 12px 20px;color:var(--muted);text-align:center;font-size:12px}
-    @media(max-width:520px){.header{padding:23px 16px 25px}.container{padding:16px 12px 28px}.card{padding:17px 14px;border-radius:16px}.context-grid{grid-template-columns:1fr;gap:13px}.symptom-grid{gap:9px}.symptom{min-height:91px;gap:8px;padding:12px 9px}.symptom-title{font-size:13px}.symptom-subtitle{font-size:11px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f8c">
+<title>JeevanGrid v0.5 Beta | Offline Clinical Triage</title>
+<style>
+:root{--teal:#087f8c;--teal-dark:#075e67;--mint:#e8f7f7;--bg:#f3f7f8;--card:#fff;--ink:#19323b;--muted:#61757d;--line:#dce7e9;--red:#b42332;--redbg:#fff0f0;--green:#167447;--greenbg:#e8f7ee;--shadow:0 5px 22px #19323b0c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #58c5cf;outline-offset:2px}
+header{background:linear-gradient(135deg,var(--teal-dark),var(--teal));color:white;padding:24px 18px 25px;border-radius:0 0 24px 24px}.wrap{max-width:960px;margin:auto}.brand{display:flex;align-items:center;gap:14px}.logo{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#ffffff26;font-size:29px}h1{font-size:clamp(23px,4vw,31px);line-height:1.2;margin:0}header p{margin:6px 0 0;color:#e0f7f7}.pill{display:inline-block;margin-top:15px;padding:5px 10px;border:1px solid #ffffff55;border-radius:30px;font-size:12px}
+main{max-width:960px;margin:auto;padding:20px 15px 34px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 17px}.tab{border:1px solid var(--line);border-radius:13px;padding:13px 12px;background:#fff;color:var(--muted);font-weight:750;cursor:pointer}.tab[aria-selected="true"]{background:var(--teal);color:white;border-color:var(--teal)}.panel[hidden]{display:none!important}
+.card{padding:21px;margin-bottom:17px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}.heading{display:flex;gap:12px;align-items:flex-start;margin-bottom:17px}.ico{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:var(--mint);border-radius:12px;font-size:22px}h2{font-size:19px;margin:0;line-height:1.35}h3{font-size:16px;margin:0 0 9px}.sub{font-size:14px;color:var(--muted);margin:4px 0 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}.field input,.field select,.field textarea,textarea{width:100%;border:1px solid #cbdadd;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);min-height:45px}.field small{display:block;font-size:12px;color:var(--muted);margin-top:4px}.details{margin-top:16px;border:1px solid var(--line);border-radius:13px;padding:12px 14px}.details summary{font-weight:750;cursor:pointer}.details-content{padding-top:15px}.symptoms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.symptom{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;min-height:67px}.symptom:has(input:checked){border-color:var(--teal);background:var(--mint);box-shadow:inset 0 0 0 1px var(--teal)}.symptom input{width:18px;height:18px;flex:0 0 18px;margin:3px 0 0;accent-color:var(--teal)}.symptom strong{display:block;font-size:14px;line-height:1.35}.symptom small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 16px;background:var(--teal);color:white;font-weight:750;cursor:pointer;min-height:46px}.btn:hover{background:var(--teal-dark)}.btn.secondary{background:#e8f0f1;color:var(--ink)}.btn.secondary:hover{background:#dbe8e9}.btn.full{width:100%}
+.banner{display:none;border:1px solid #f0a7ad;background:var(--redbg);color:#8f1724;border-radius:13px;padding:14px 15px;margin:15px 0;font-size:14px}.banner.show{display:block}.banner strong{display:block;margin-bottom:4px;font-size:15px}.note{padding:12px 13px;border-radius:11px;background:#f1f5f6;color:#536971;font-size:12px;margin-top:15px}.calc{border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:15px;background:#fbfdfd}.calc-result{font-size:22px;font-weight:800;color:var(--teal-dark);margin:4px 0}.result-box{display:none;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:13px}.result-box.show{display:block}.result-box.high{background:var(--redbg);border-color:#efb6bb}.result-box.low{background:var(--greenbg);border-color:#a7d9b9}.result-box h3{margin:0 0 8px}.result-box p{margin:5px 0}.prompt{min-height:240px;resize:vertical;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.status{font-size:13px;color:var(--muted);margin-top:9px;min-height:20px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 20px}
+@media(max-width:560px){main{padding:15px 11px 28px}.card{padding:16px 13px}.grid{grid-template-columns:1fr}.symptoms{gap:8px}.symptom{padding:10px 8px;gap:7px}.symptom strong{font-size:13px}.symptom small{font-size:11px}.tab{font-size:13px;padding:12px 8px}.actions .btn{width:100%}}
+</style>
 </head>
 <body>
-<header class="header"><div class="header-inner">
-  <div class="brand-row"><div class="brand-icon" aria-hidden="true">✚</div><div>
-    <h1>JeevanGrid <span style="font-weight:500">(v0.1 Prototype)</span></h1>
-    <p>Offline-First Rural Clinical Symptom Triage</p>
-  </div></div>
-  <div class="offline-label"><span class="offline-dot" aria-hidden="true"></span>Offline-ready · No account required</div>
+<header><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">✚</div><div><h1>JeevanGrid <span style="font-weight:500">(v0.5 Beta)</span></h1><p>Offline-First Rural Clinical Symptom Triage</p></div></div>
+  <div class="pill">● Offline rule engine · Optional AI assistance</div>
 </div></header>
-<main class="container">
-  <section class="card" aria-labelledby="context-heading">
-    <div class="section-heading"><div class="section-icon" aria-hidden="true">👤</div><div>
-      <h2 id="context-heading">Patient Context</h2><p class="section-description">Enter basic details before reviewing symptoms.</p>
-    </div></div>
-    <div class="context-grid">
-      <div class="field"><label for="ageGroup">Age Group</label><select id="ageGroup">
-        <option value="child">Child (0–12 years)</option><option value="teen">Teen (13–17 years)</option><option value="adult" selected>Adult (18–59 years)</option><option value="senior">Senior (60+ years)</option>
-      </select></div>
-      <div class="field"><label for="postalCode">6-digit Postal / ZIP Code</label><input id="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" maxlength="6" value="322201" aria-describedby="postal-help"><small id="postal-help">Used for local case grouping in this prototype.</small></div>
-    </div>
-  </section>
-  <section class="card" aria-labelledby="symptoms-heading">
-    <div class="section-heading"><div class="section-icon" aria-hidden="true">🩺</div><div>
-      <h2 id="symptoms-heading">Select Symptoms</h2><p class="section-description">Select every symptom that applies to the patient.</p>
-    </div></div>
-    <div class="selection-status"><span id="selectionCount" aria-live="polite">0 symptoms selected</span><button class="text-button" id="clearSymptoms" type="button">Clear selection</button></div>
-    <div class="symptom-grid" id="symptomGrid">
-      <label class="symptom"><input type="checkbox" value="fever" data-name="High fever"><span class="symptom-copy"><span class="symptom-title">High fever</span><span class="symptom-subtitle">Hot / chills</span></span></label>
-      <label class="symptom"><input type="checkbox" value="jaundice" data-name="Yellow eyes/skin"><span class="symptom-copy"><span class="symptom-title">Yellow eyes/skin</span><span class="symptom-subtitle">Yellow discoloration</span></span></label>
-      <label class="symptom"><input type="checkbox" value="abdominalPain" data-name="Severe abdominal pain"><span class="symptom-copy"><span class="symptom-title">Severe abdominal pain</span><span class="symptom-subtitle">Strong or persistent pain</span></span></label>
-      <label class="symptom"><input type="checkbox" value="cough" data-name="Persistent cough"><span class="symptom-copy"><span class="symptom-title">Persistent cough</span><span class="symptom-subtitle">Ongoing cough</span></span></label>
-      <label class="symptom"><input type="checkbox" value="dehydration" data-name="Dehydration/dizziness"><span class="symptom-copy"><span class="symptom-title">Dehydration/dizziness</span><span class="symptom-subtitle">Dry mouth or dizziness</span></span></label>
-      <label class="symptom"><input type="checkbox" value="rash" data-name="Skin rash"><span class="symptom-copy"><span class="symptom-title">Skin rash</span><span class="symptom-subtitle">New spots or rash</span></span></label>
-      <label class="symptom"><input type="checkbox" value="breathing" data-name="Breathing difficulty"><span class="symptom-copy"><span class="symptom-title">Breathing difficulty</span><span class="symptom-subtitle">Shortness of breath</span></span></label>
-      <label class="symptom"><input type="checkbox" value="bodyPain" data-name="Body/joint pain"><span class="symptom-copy"><span class="symptom-title">Body/joint pain</span><span class="symptom-subtitle">Muscle or joint aches</span></span></label>
-      <label class="symptom"><input type="checkbox" value="headache" data-name="Severe headache"><span class="symptom-copy"><span class="symptom-title">Severe headache</span><span class="symptom-subtitle">Intense head pain</span></span></label>
-      <label class="symptom"><input type="checkbox" value="vomiting" data-name="Repeated vomiting"><span class="symptom-copy"><span class="symptom-title">Repeated vomiting</span><span class="symptom-subtitle">Vomiting repeatedly</span></span></label>
-      <label class="symptom"><input type="checkbox" value="diarrhea" data-name="Diarrhea"><span class="symptom-copy"><span class="symptom-title">Diarrhea</span><span class="symptom-subtitle">Frequent loose stools</span></span></label>
-      <label class="symptom"><input type="checkbox" value="chestPain" data-name="Chest pain/pressure"><span class="symptom-copy"><span class="symptom-title">Chest pain/pressure</span><span class="symptom-subtitle">Pain or tightness in chest</span></span></label>
-      <label class="symptom"><input type="checkbox" value="weakness" data-name="Severe weakness"><span class="symptom-copy"><span class="symptom-title">Severe weakness</span><span class="symptom-subtitle">Unusual or marked weakness</span></span></label>
-      <label class="symptom"><input type="checkbox" value="soreThroat" data-name="Sore throat"><span class="symptom-copy"><span class="symptom-title">Sore throat</span><span class="symptom-subtitle">Pain or irritation in throat</span></span></label>
-    </div>
-    <button class="analyze-button" id="analyzeButton" type="button"><span aria-hidden="true">🔎</span>Analyze Risk</button>
-    <div class="result" id="result" role="region" aria-labelledby="resultTitle" aria-live="polite" tabindex="-1">
-      <div class="result-header"><div class="result-symbol" id="resultSymbol" aria-hidden="true">✓</div><div><h3 id="resultTitle">Risk assessment</h3><div class="result-status" id="resultStatus"></div></div></div>
-      <div class="result-body">
-        <h4>Patient Summary</h4><p id="patientSummary"></p><h4>Selected Symptoms</h4><ul id="selectedSymptoms"></ul><h4>Recommended Next Step</h4><p id="recommendation"></p>
-        <div class="disclaimer"><strong>Important:</strong> This is a basic demonstration rule engine, not a validated medical device or diagnosis. A LOW result does not rule out serious illness. Seek qualified medical care whenever symptoms are concerning, persistent, or worsening.</div>
+<main>
+  <nav class="tabs" role="tablist" aria-label="Main sections">
+    <button class="tab" id="tab-triage" role="tab" aria-selected="true" aria-controls="panel-triage">1. Clinical Triage &amp; Vitals</button>
+    <button class="tab" id="tab-ai" role="tab" aria-selected="false" aria-controls="panel-ai">2. AI Care &amp; Safety Protocol</button>
+  </nav>
+
+  <section class="panel" id="panel-triage" role="tabpanel" aria-labelledby="tab-triage">
+    <div class="card">
+      <div class="heading"><div class="ico" aria-hidden="true">👤</div><div><h2>Patient Context</h2><p class="sub">Basic information for this local assessment.</p></div></div>
+      <div class="grid">
+        <div class="field"><label for="ageGroup">Age Group</label><select id="ageGroup"><option value="Child (0–12)">Child (0–12 years)</option><option value="Teen (13–17)">Teen (13–17 years)</option><option value="Adult (18–59)" selected>Adult (18–59 years)</option><option value="Senior (60+)">Senior (60+ years)</option></select></div>
+        <div class="field"><label for="postalCode">6-digit Postal / ZIP Code</label><input id="postalCode" value="322201" inputmode="numeric" maxlength="6" autocomplete="postal-code"><small>Stored only in this page's current session.</small></div>
       </div>
+      <details class="details" id="vitalsDetails">
+        <summary>＋ Optional Vitals &amp; Medications</summary>
+        <div class="details-content">
+          <div class="grid">
+            <div class="field"><label for="temperature">Temperature (°F)</label><input id="temperature" type="number" min="90" max="110" step="0.1" placeholder="e.g., 101.2"></div>
+            <div class="field"><label for="spo2">SpO₂ (%)</label><input id="spo2" type="number" min="50" max="100" step="1" placeholder="e.g., 97"></div>
+            <div class="field"><label for="weight">Body Weight (kg)</label><input id="weight" type="number" min="1" max="300" step="0.1" placeholder="e.g., 62"></div>
+            <div class="field"><label for="medications">Current Medications Taken</label><input id="medications" type="text" placeholder="e.g., ibuprofen, aspirin"><small>Enter medication names separated by commas.</small></div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="heading"><div class="ico" aria-hidden="true">🩺</div><div><h2>Select Symptoms</h2><p class="sub">Choose all symptoms that apply.</p></div></div>
+      <div class="symptoms" id="symptoms">
+        <label class="symptom"><input type="checkbox" value="High fever" data-key="fever"><span><strong>High fever</strong><small>Hot / chills</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Yellow eyes/skin" data-key="jaundice"><span><strong>Yellow eyes/skin</strong><small>Yellow discoloration</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Severe abdominal pain" data-key="abdominal"><span><strong>Severe abdominal pain</strong><small>Strong or persistent pain</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Persistent cough" data-key="cough"><span><strong>Persistent cough</strong><small>Ongoing cough</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Dehydration/dizziness" data-key="dehydration"><span><strong>Dehydration/dizziness</strong><small>Dry mouth or dizziness</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Skin rash" data-key="rash"><span><strong>Skin rash</strong><small>New spots or rash</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Breathing difficulty" data-key="breathing"><span><strong>Breathing difficulty</strong><small>Shortness of breath</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Body/joint pain" data-key="joint"><span><strong>Body/joint pain</strong><small>Muscle or joint aches</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Severe headache" data-key="headache"><span><strong>Severe headache</strong><small>Intense head pain</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Repeated vomiting" data-key="vomiting"><span><strong>Repeated vomiting</strong><small>Vomiting repeatedly</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Diarrhea" data-key="diarrhea"><span><strong>Diarrhea</strong><small>Frequent loose stools</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Chest pain/pressure" data-key="chest"><span><strong>Chest pain/pressure</strong><small>Pain or tightness in chest</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Severe weakness" data-key="weakness"><span><strong>Severe weakness</strong><small>Marked or unusual weakness</small></span></label>
+        <label class="symptom"><input type="checkbox" value="Sore throat" data-key="throat"><span><strong>Sore throat</strong><small>Pain or irritation in throat</small></span></label>
+      </div>
+      <div id="safetyWarning" class="banner" role="alert"><strong>⚠ Clinical Safety Warning</strong><span id="safetyText"></span></div>
+      <div class="calc">
+        <h3>Hydration Support Estimate</h3>
+        <p class="sub">A reminder to assess fluid needs—not a prescription or a personalized ORS dose.</p>
+        <div id="hydrationOutput">Enter body weight and, if available, temperature in Optional Vitals to see a general estimate.</div>
+      </div>
+      <div class="actions"><button class="btn full" id="analyzeBtn" type="button">🔎 Analyze Risk</button></div>
+      <div id="triageResult" class="result-box" aria-live="polite"></div>
+      <div class="note"><strong>Prototype limitation:</strong> This rule engine is not clinically validated and cannot diagnose or rule out serious illness. Seek urgent medical care for breathing difficulty, chest pain, severe/worsening symptoms, confusion, or other emergency concerns.</div>
     </div>
   </section>
-  <footer class="footer">JeevanGrid v0.1 Prototype · Offline-first demonstration · Not a substitute for professional medical assessment.</footer>
+
+  <section class="panel" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+    <div class="card">
+      <div class="heading"><div class="ico" aria-hidden="true">✨</div><div><h2>AI Care &amp; Safety Protocol</h2><p class="sub">Build a structured prompt from the information entered in Clinical Triage.</p></div></div>
+      <p class="sub" style="margin-bottom:14px">No API key or account integration is required. Review the generated prompt before sharing it with an external AI service.</p>
+      <div class="field"><label for="clinicalPrompt">Structured Clinical Prompt</label><textarea class="prompt" id="clinicalPrompt" placeholder="Select Generate Prompt to compile the current patient context, symptoms, vitals and medication notes."></textarea></div>
+      <div class="actions">
+        <button class="btn" id="generatePrompt" type="button">Generate / Refresh Prompt</button>
+        <button class="btn" id="copyOpen" type="button">🚀 Copy Prompt &amp; Open in Google Gemini (1-Click)</button>
+      </div>
+      <div id="promptStatus" class="status" aria-live="polite"></div>
+      <div class="note"><strong>Privacy:</strong> This page does not send patient data automatically. The one-click action copies the prompt and opens Google; you choose whether to paste it into an AI service. Avoid including identifying or sensitive information unless you have appropriate consent and safeguards.</div>
+    </div>
+  </section>
+  <footer class="footer">JeevanGrid v0.5 Beta · Offline-first prototype · Not a substitute for professional medical assessment.</footer>
 </main>
 <script>
 "use strict";
 (function(){
-  const symptomGrid=document.getElementById("symptomGrid");
-  const selectionCount=document.getElementById("selectionCount");
-  const clearButton=document.getElementById("clearSymptoms");
-  const analyzeButton=document.getElementById("analyzeButton");
-  const result=document.getElementById("result");
-  const ageGroup=document.getElementById("ageGroup");
-  const postalCode=document.getElementById("postalCode");
-  const resultTitle=document.getElementById("resultTitle");
-  const resultStatus=document.getElementById("resultStatus");
-  const resultSymbol=document.getElementById("resultSymbol");
-  const patientSummary=document.getElementById("patientSummary");
-  const selectedSymptoms=document.getElementById("selectedSymptoms");
-  const recommendation=document.getElementById("recommendation");
-  const emergencySymptoms=new Set(["breathing","chestPain"]);
-  const highRiskSymptoms=new Set(["abdominalPain","jaundice","dehydration","vomiting","headache"]);
-  function getCheckedSymptoms(){return Array.from(symptomGrid.querySelectorAll('input[type="checkbox"]:checked'));}
-  function updateSelectionCount(){const count=getCheckedSymptoms().length;selectionCount.textContent=count+(count===1?" symptom selected":" symptoms selected");}
-  function getAgeLabel(){const option=ageGroup.options[ageGroup.selectedIndex];return option?option.textContent:"Not specified";}
-  function setRiskClass(risk){result.classList.remove("low","high");result.classList.add(risk==="LOW"?"low":"high");}
-  function createSymptomList(symptoms){selectedSymptoms.replaceChildren();symptoms.forEach(function(symptom){const item=document.createElement("li");item.textContent=symptom.dataset.name;selectedSymptoms.appendChild(item);});}
-  function analyzeRisk(){
-    const pin=postalCode.value.trim();
-    if(!/^\d{6}$/.test(pin)){postalCode.setCustomValidity("Enter a valid 6-digit postal/ZIP code.");postalCode.reportValidity();postalCode.setCustomValidity("");postalCode.focus();return;}
-    const symptoms=getCheckedSymptoms();
-    if(symptoms.length===0){window.alert("Please select at least one symptom before analyzing risk.");symptomGrid.querySelector('input[type="checkbox"]').focus();return;}
-    const selectedValues=symptoms.map(function(symptom){return symptom.value;});
-    const hasEmergencySymptom=selectedValues.some(function(value){return emergencySymptoms.has(value);});
-    const hasHighRiskSymptom=selectedValues.some(function(value){return highRiskSymptoms.has(value);});
-    const isHighRisk=hasEmergencySymptom||hasHighRiskSymptom;
-    setRiskClass(isHighRisk?"HIGH":"LOW");
-    if(hasEmergencySymptom){resultSymbol.textContent="!";resultTitle.textContent="Emergency Warning";resultStatus.textContent="HIGH / EMERGENCY";recommendation.textContent="Breathing difficulty or chest pain/pressure may indicate a medical emergency. Seek emergency medical help immediately. Do not wait for this prototype or for symptoms to resolve.";}
-    else if(isHighRisk){resultSymbol.textContent="!";resultTitle.textContent="Prompt Clinical Assessment";resultStatus.textContent="HIGH RISK";recommendation.textContent="One or more selected symptoms can be associated with conditions requiring prompt medical assessment. Arrange qualified clinical evaluation as soon as possible. If symptoms are severe or worsening, seek emergency care.";}
-    else{resultSymbol.textContent="✓";resultTitle.textContent="Lower-Risk Symptom Pattern";resultStatus.textContent="LOW · GENERAL GUIDANCE";recommendation.textContent="No predefined high-risk trigger was selected. This does not confirm that the condition is safe or minor. Monitor symptoms and seek qualified medical advice if they persist, worsen, or cause concern.";}
-    patientSummary.textContent="Age group: "+getAgeLabel()+". Postal/ZIP code: "+pin+".";
-    createSymptomList(symptoms);result.classList.add("visible");result.scrollIntoView({behavior:"smooth",block:"nearest"});result.focus({preventScroll:true});
+  const $=id=>document.getElementById(id);
+  const tabs=[$("tab-triage"),$("tab-ai")];
+  const panels=[$("panel-triage"),$("panel-ai")];
+  function activateTab(index){
+    tabs.forEach((tab,i)=>{tab.setAttribute("aria-selected",String(i===index));tab.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});
   }
-  symptomGrid.addEventListener("change",updateSelectionCount);
-  clearButton.addEventListener("click",function(){symptomGrid.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox){checkbox.checked=false;});updateSelectionCount();result.classList.remove("visible");});
-  analyzeButton.addEventListener("click",analyzeRisk);
-  postalCode.addEventListener("input",function(){postalCode.value=postalCode.value.replace(/\D/g,"").slice(0,6);});
-  updateSelectionCount();
+  tabs.forEach((tab,index)=>tab.addEventListener("click",()=>activateTab(index)));
+  tabs.forEach((tab,index)=>tab.addEventListener("keydown",event=>{
+    if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();const next=event.key==="ArrowRight"?(index+1)%tabs.length:(index+tabs.length-1)%tabs.length;activateTab(next);tabs[next].focus();}
+  }));
+  const symptomInputs=Array.from(document.querySelectorAll('#symptoms input[type="checkbox"]'));
+  const emergencyKeys=new Set(["breathing","chest"]);
+  const highKeys=new Set(["abdominal","jaundice","dehydration","vomiting","headache"]);
+  function selected(){return symptomInputs.filter(input=>input.checked);}
+  function medications(){return $("medications").value.trim();}
+  function hasNSAID(text){return /\b(ibuprofen|aspirin|naproxen|diclofenac|indomethacin|ketorolac|mefenamic acid|nsaid|nsaids)\b/i.test(text);}
+  function updateSafety(){
+    const keys=selected().map(x=>x.dataset.key);
+    const vectorPattern=keys.includes("joint")||keys.includes("rash");
+    const fever=keys.includes("fever")||Number($("temperature").value)>=100.4;
+    const unsafeCombo=hasNSAID(medications())&&vectorPattern&&(fever||keys.includes("joint")||keys.includes("rash"));
+    const banner=$("safetyWarning");
+    banner.classList.toggle("show",unsafeCombo);
+    if(unsafeCombo){
+      $("safetyText").textContent=" NSAID/aspirin use with fever plus rash or joint pain can be concerning when dengue or another vector-borne illness is possible. These medicines may increase bleeding risk in dengue; some can also irritate the stomach and increase ulcer/bleeding risk. Do not start or take additional doses based on this prototype—contact a qualified clinician or pharmacist promptly for advice. Seek urgent care for bleeding, severe abdominal pain, faintness, or worsening symptoms.";
+    }else{$("safetyText").textContent="";}
+  }
+  function updateHydration(){
+    const weight=Number($("weight").value),temp=Number($("temperature").value);
+    const out=$("hydrationOutput");
+    if(!weight||weight<1||weight>300){out.textContent="Enter body weight and, if available, temperature in Optional Vitals to see a general estimate.";return;}
+    const fever=Number.isFinite(temp)&&temp>=100.4;
+    out.innerHTML="";
+    const p=document.createElement("p");
+    p.textContent="Weight entered: "+weight.toFixed(1)+" kg.";
+    const result=document.createElement("div");result.className="calc-result";result.textContent=fever?"Fever reported":"No fever threshold entered";
+    const detail=document.createElement("p");detail.textContent=fever?"Fever can increase fluid needs. Offer frequent fluids if the person is alert and able to drink; a clinician should guide the amount based on age, illness and other conditions.":"Encourage regular fluids according to thirst and clinical advice.";
+    const caution=document.createElement("p");caution.className="sub";caution.textContent="This prototype intentionally does not calculate an exact daily fluid or ORS dose from weight and fever alone. Needs vary with age, dehydration severity, ongoing losses, kidney/heart conditions and clinical status. Use packaged ORS exactly as directed and seek care for dehydration or persistent vomiting.";
+    out.append(p,result,detail,caution);
+  }
+  function runTriage(){
+    const pin=$("postalCode").value.trim();
+    if(!/^\d{6}$/.test(pin)){ $("postalCode").setCustomValidity("Enter a valid 6-digit postal/ZIP code.");$("postalCode").reportValidity();$("postalCode").setCustomValidity("");return;}
+    const chosen=selected();
+    if(!chosen.length){alert("Please select at least one symptom.");symptomInputs[0].focus();return;}
+    const keys=chosen.map(x=>x.dataset.key);
+    const emergency=keys.some(k=>emergencyKeys.has(k));
+    const high=keys.some(k=>highKeys.has(k));
+    const box=$("triageResult");box.className="result-box show "+((emergency||high)?"high":"low");
+    box.replaceChildren();
+    const title=document.createElement("h3");
+    title.textContent=emergency?"HIGH / EMERGENCY — Seek urgent care":high?"HIGH — Prompt clinical assessment":"LOW — No predefined high-risk trigger";
+    const summary=document.createElement("p");summary.textContent="Age group: "+$("ageGroup").value+" · Postal/ZIP: "+pin;
+    const list=document.createElement("p");list.textContent="Selected symptoms: "+chosen.map(x=>x.value).join(", ");
+    const advice=document.createElement("p");
+    advice.textContent=emergency?"Breathing difficulty or chest pain/pressure can be an emergency. Seek emergency medical help now.":high?"Arrange prompt assessment by a qualified clinician. If symptoms worsen or are severe, seek emergency care.":"This is not a diagnosis and does not rule out serious illness. Monitor symptoms and seek care if persistent, worsening or concerning.";
+    box.append(title,summary,list,advice);
+    updateSafety();activateTab(0);
+  }
+  function buildPrompt(){
+    const symptoms=selected().map(x=>x.value);
+    const data={
+      application:"JeevanGrid v0.5 Beta — offline clinical symptom triage prototype",
+      purpose:"Request cautious, general health information and triage guidance; not a diagnosis or prescription.",
+      age_group:$("ageGroup").value,
+      postal_code:$("postalCode").value.trim()||"not provided",
+      symptoms:symptoms,
+      vitals:{
+        temperature_f:$("temperature").value||"not provided",
+        spo2_percent:$("spo2").value||"not provided",
+        body_weight_kg:$("weight").value||"not provided"
+      },
+      current_medications:$("medications").value.trim()||"not provided",
+      local_rule_engine_result:$("triageResult").innerText||"Not run",
+      safety_flags:{
+        NSAID_entered:hasNSAID(medications()),
+        fever_plus_rash_or_joint_pain:(symptoms.includes("Skin rash")||symptoms.includes("Body/joint pain"))&&(symptoms.includes("High fever")||Number($("temperature").value)>=100.4)
+      }
+    };
+    return "You are providing general health information, not a diagnosis. Review the following patient summary cautiously. Identify red flags that require urgent/emergency assessment, explain uncertainty, and recommend appropriate professional evaluation. Do not prescribe medicines or calculate individualized medication doses. If dehydration is possible, advise contacting a qualified clinician and following ORS packaging instructions. If dengue/vector-borne illness is possible, mention that NSAIDs such as ibuprofen/aspirin may be unsafe and recommend clinician/pharmacist guidance. Do not claim that this data is verified.\n\nPATIENT SUMMARY (JSON):\n"+JSON.stringify(data,null,2)+"\n\nReturn: (1) urgent red flags, (2) cautious next steps, (3) hydration safety considerations, (4) medication safety considerations, (5) questions a clinician may ask. State clearly that this is not a substitute for clinical assessment.";
+  }
+  $("analyzeBtn").addEventListener("click",runTriage);
+  symptomInputs.forEach(input=>input.addEventListener("change",()=>{updateSafety();}));
+  ["medications","temperature","weight"].forEach(id=>$(id).addEventListener("input",()=>{updateSafety();if(id!=="medications")updateHydration();}));
+  $("spo2").addEventListener("input",()=>{});
+  $("postalCode").addEventListener("input",()=>{$("postalCode").value=$("postalCode").value.replace(/\D/g,"").slice(0,6);});
+  $("generatePrompt").addEventListener("click",()=>{$("clinicalPrompt").value=buildPrompt();$("promptStatus").textContent="Prompt generated locally. Review it before sharing.";});
+  $("copyOpen").addEventListener("click",async()=>{
+    const prompt=$("clinicalPrompt").value.trim()||buildPrompt();
+    $("clinicalPrompt").value=prompt;
+    let copied=false;
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(prompt);copied=true;}else{const area=$("clinicalPrompt");area.focus();area.select();copied=document.execCommand("copy");}}
+    catch(error){copied=false;}
+    $("promptStatus").textContent=copied?"Prompt copied. Google is opening; paste the prompt into the service if you choose.":"Prompt is ready but automatic copy was blocked. Select and copy the text manually; Google is opening.";
+    window.open("https://google.com","_blank","noopener,noreferrer");
+  });
+  updateHydration();updateSafety();activateTab(0);
 })();
 </script>
 </body>
